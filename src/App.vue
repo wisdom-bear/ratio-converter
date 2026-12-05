@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
+import ConfirmDialog from './components/ConfirmDialog.vue'
 import RecipeFormDialog from './components/RecipeFormDialog.vue'
 import RecipeSelect from './components/RecipeSelect.vue'
 import ShareDialog from './components/ShareDialog.vue'
 import { useRecipes } from './composables/useRecipes'
-import type { Recipe, RecipeSection } from './types/recipe'
+import type { Category, Recipe, RecipeSection } from './types/recipe'
 import { countIngredients } from './types/recipe'
 import { formatAmount, scaleRecipe } from './utils/conversion'
 
-const { recipes, categories, storageError, saveRecipe, addCategory } = useRecipes()
+const { recipes, categories, storageError, saveRecipe, addCategory, deleteRecipe, deleteCategory } = useRecipes()
 
 const selectedRecipeId = ref('')
 const activeCategory = ref('all')
@@ -234,6 +235,135 @@ function showSavedMessage(message: string): void {
     savedMessage.value = ''
   }, 2200)
 }
+
+type PendingDelete =
+  | { type: 'recipe', recipe: Recipe }
+  | { type: 'category', category: Category, count: number }
+
+const pendingDelete = ref<PendingDelete | null>(null)
+const confirmOpen = ref(false)
+
+const confirmTitle = computed(() =>
+  pendingDelete.value?.type === 'category' ? '删除分类？' : '删除配方？',
+)
+
+const confirmMessage = computed(() => {
+  const pending = pendingDelete.value
+  if (!pending)
+    return ''
+
+  if (pending.type === 'recipe')
+    return `「${pending.recipe.name}」将被永久删除，无法恢复。`
+
+  return pending.count > 0
+    ? `「${pending.category.name}」下的 ${pending.count} 个配方会一起删除，无法恢复。`
+    : `「${pending.category.name}」将被删除，无法恢复。`
+})
+
+const LONG_PRESS_MS = 500
+let pressTimer: number | undefined
+let pressStart = { x: 0, y: 0 }
+let lastLongPressAt = 0
+
+function cancelPress(): void {
+  window.clearTimeout(pressTimer)
+  pressTimer = undefined
+}
+
+function requestCategoryDelete(chip: { id: string, count: number }): void {
+  const category = categories.value.find(item => item.id === chip.id)
+  if (!category)
+    return
+
+  pendingDelete.value = { type: 'category', category, count: chip.count }
+  confirmOpen.value = true
+}
+
+function handleCategoryPointerDown(event: PointerEvent, chip: { id: string, count: number }): void {
+  if (chip.id === 'all')
+    return
+  if (event.pointerType === 'mouse' && event.button !== 0)
+    return
+
+  cancelPress()
+  pressStart = { x: event.clientX, y: event.clientY }
+  pressTimer = window.setTimeout(() => {
+    lastLongPressAt = Date.now()
+    requestCategoryDelete(chip)
+  }, LONG_PRESS_MS)
+}
+
+function handleCategoryPointerMove(event: PointerEvent): void {
+  if (pressTimer === undefined)
+    return
+
+  if (Math.abs(event.clientX - pressStart.x) > 10 || Math.abs(event.clientY - pressStart.y) > 10)
+    cancelPress()
+}
+
+function handleCategoryClick(chip: { id: string }): void {
+  if (Date.now() - lastLongPressAt < 800)
+    return
+
+  activeCategory.value = chip.id
+}
+
+function handleCategoryContextMenu(event: MouseEvent, chip: { id: string, count: number }): void {
+  if (chip.id === 'all')
+    return
+
+  event.preventDefault()
+  requestCategoryDelete(chip)
+}
+
+function handleRecipeDeleteRequest(): void {
+  if (!editingRecipe.value)
+    return
+
+  pendingDelete.value = { type: 'recipe', recipe: editingRecipe.value }
+  confirmOpen.value = true
+}
+
+function cancelDelete(): void {
+  confirmOpen.value = false
+  pendingDelete.value = null
+}
+
+function confirmDelete(): void {
+  const pending = pendingDelete.value
+  if (!pending)
+    return
+
+  if (pending.type === 'recipe') {
+    if (!deleteRecipe(pending.recipe.id)) {
+      showSavedMessage('删除失败，请重试')
+      cancelDelete()
+      return
+    }
+
+    if (selectedRecipeId.value === pending.recipe.id)
+      selectedRecipeId.value = ''
+
+    showSavedMessage('已删除配方')
+  }
+  else {
+    const result = deleteCategory(pending.category.id)
+    if (!result.ok) {
+      showSavedMessage('删除失败，请重试')
+      cancelDelete()
+      return
+    }
+
+    if (activeCategory.value === pending.category.id)
+      activeCategory.value = 'all'
+
+    showSavedMessage(result.removedRecipes > 0 ? `已删除分类及 ${result.removedRecipes} 个配方` : '已删除分类')
+  }
+
+  pendingDelete.value = null
+  confirmOpen.value = false
+  dialogOpen.value = false
+}
 </script>
 
 <template>
@@ -271,7 +401,13 @@ function showSavedMessage(message: string): void {
           :class="{ 'is-active': activeCategory === chip.id }"
           type="button"
           :aria-pressed="activeCategory === chip.id"
-          @click="activeCategory = chip.id"
+          @pointerdown="handleCategoryPointerDown($event, chip)"
+          @pointermove="handleCategoryPointerMove"
+          @pointerup="cancelPress"
+          @pointerleave="cancelPress"
+          @pointercancel="cancelPress"
+          @click="handleCategoryClick(chip)"
+          @contextmenu="handleCategoryContextMenu($event, chip)"
         >
           {{ chip.name }}
           <em>{{ chip.count }}</em>
@@ -448,6 +584,7 @@ function showSavedMessage(message: string): void {
       :save-error="storageError"
       @close="dialogOpen = false"
       @save="handleSave"
+      @request-delete="handleRecipeDeleteRequest"
     />
 
     <ShareDialog
@@ -455,6 +592,14 @@ function showSavedMessage(message: string): void {
       :recipe="shareRecipe"
       @close="shareOpen = false"
       @imported="handleImported"
+    />
+
+    <ConfirmDialog
+      :open="confirmOpen"
+      :title="confirmTitle"
+      :message="confirmMessage"
+      @confirm="confirmDelete"
+      @cancel="cancelDelete"
     />
   </div>
 </template>

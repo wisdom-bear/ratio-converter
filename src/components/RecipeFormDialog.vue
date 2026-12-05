@@ -31,6 +31,7 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   close: []
   save: [recipe: Recipe]
+  'request-delete': []
 }>()
 
 const { categories, addCategory } = useRecipes()
@@ -384,6 +385,15 @@ function submit(): void {
                   placeholder="例如：腌 2 小时后使用"
                 />
               </label>
+
+              <button
+                v-if="recipe"
+                class="danger-text-button"
+                type="button"
+                @click="emit('request-delete')"
+              >
+                删除这个配方
+              </button>
 
               <p v-if="formError" class="form-error" role="alert">{{ formError }}</p>
               <p v-else-if="saveError" class="form-error" role="alert">{{ saveError }}</p>

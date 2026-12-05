@@ -278,8 +278,7 @@ export function useRecipes() {
     return persist(categories.value, nextRecipes)
   }
 
-  function addCategory(name: string): Category | null {
-    const trimmed = name.trim()
+  function addCategory(name: string): Category | null {    const trimmed = name.trim()
     if (!trimmed)
       return null
 
@@ -362,12 +361,34 @@ export function useRecipes() {
     return { created, updated }
   }
 
+  function deleteRecipe(id: string): boolean {
+    const nextRecipes = recipes.value.filter(recipe => recipe.id !== id)
+    if (nextRecipes.length === recipes.value.length)
+      return false
+
+    return persist(categories.value, nextRecipes)
+  }
+
+  function deleteCategory(id: string): { ok: boolean, removedRecipes: number } {
+    const nextCategories = categories.value.filter(category => category.id !== id)
+    if (nextCategories.length === categories.value.length)
+      return { ok: false, removedRecipes: 0 }
+
+    const nextRecipes = recipes.value.filter(recipe => recipe.categoryId !== id)
+    const removedRecipes = recipes.value.length - nextRecipes.length
+    const ok = persist(nextCategories, nextRecipes)
+
+    return { ok, removedRecipes: ok ? removedRecipes : 0 }
+  }
+
   return {
     recipes,
     categories,
     storageError: readonly(storageError),
     saveRecipe,
     addCategory,
+    deleteRecipe,
+    deleteCategory,
     importShared,
   }
 }

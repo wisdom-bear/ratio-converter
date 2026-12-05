@@ -215,7 +215,13 @@ svg {
   border-radius: 999px;
   font-size: 12.5px;
   font-weight: 700;
-  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.category-tab:active {
+  transform: scale(0.97);
 }
 
 .category-tab em {
@@ -546,6 +552,16 @@ svg {
 .button-quiet {
   color: var(--brown-soft);
   background: #f4ebdc;
+}
+
+.button-danger {
+  color: #fff;
+  background: #c8462c;
+  box-shadow: 0 6px 16px rgba(200, 70, 44, 0.22);
+}
+
+.button-danger:hover {
+  background: #b23a22;
 }
 
 /* ---------- Calculator ---------- */
@@ -1252,6 +1268,23 @@ svg {
   outline: none;
 }
 
+.danger-text-button {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 16px;
+  color: #b9402a;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.danger-text-button:active {
+  background: #fbe9e2;
+}
+
 .form-error {
   margin: 11px 0 0;
   padding: 10px 11px;
@@ -1408,6 +1441,70 @@ svg {
   border-radius: 10px;
   font-size: 11px;
   line-height: 1.5;
+}
+
+/* ---------- Confirm dialog ---------- */
+
+.confirm-backdrop {
+  z-index: 120;
+  align-items: center;
+  padding: 24px;
+}
+
+.confirm-dialog {
+  width: 100%;
+  max-width: 340px;
+  padding: 22px 20px 16px;
+  background: #fffdf7;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(60, 35, 18, 0.28);
+}
+
+.confirm-dialog h2 {
+  margin: 0 0 8px;
+  color: var(--brown);
+  font-size: 17px;
+  font-weight: 780;
+  letter-spacing: -0.2px;
+}
+
+.confirm-dialog p {
+  margin: 0 0 18px;
+  color: var(--brown-soft);
+  font-size: 12.5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.confirm-actions .button {
+  min-height: 46px;
+}
+
+.confirm-enter-active,
+.confirm-leave-active {
+  transition: opacity 180ms ease;
+}
+
+.confirm-enter-from,
+.confirm-leave-to {
+  opacity: 0;
+}
+
+.confirm-enter-active .confirm-dialog,
+.confirm-leave-active .confirm-dialog {
+  transition: transform 200ms ease;
+}
+
+.confirm-enter-from .confirm-dialog,
+.confirm-leave-to .confirm-dialog {
+  transform: scale(0.94);
 }
 
 /* ---------- Responsive ---------- */

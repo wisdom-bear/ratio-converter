@@ -869,7 +869,7 @@ svg {
 .dialog-backdrop {
   position: fixed;
   z-index: 100;
-  top: 0;
+  top: var(--vv-top, 0px);
   left: 0;
   right: 0;
   height: var(--vv-height, 100dvh);

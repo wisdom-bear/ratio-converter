@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRecipes } from '../composables/useRecipes'
+import { lockBodyScroll, unlockBodyScroll } from '../composables/useScrollLock'
 import type { Recipe } from '../types/recipe'
 import { decodeShareCode, encodeShareCode } from '../utils/shareCode'
 
@@ -59,17 +60,17 @@ watch(() => props.open, (open) => {
     importText.value = ''
     importError.value = ''
     importSuccess.value = ''
-    document.body.style.overflow = 'hidden'
+    lockBodyScroll()
     window.addEventListener('keydown', handleKeydown)
   }
   else {
-    document.body.style.overflow = ''
+    unlockBodyScroll()
     window.removeEventListener('keydown', handleKeydown)
   }
 }, { immediate: true })
 
 onUnmounted(() => {
-  document.body.style.overflow = ''
+  unlockBodyScroll()
   window.removeEventListener('keydown', handleKeydown)
   window.clearTimeout(copiedTimer)
 })

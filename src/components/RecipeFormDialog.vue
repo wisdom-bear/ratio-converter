@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { createId, useRecipes } from '../composables/useRecipes'
+import { lockBodyScroll, unlockBodyScroll } from '../composables/useScrollLock'
 import type { Recipe } from '../types/recipe'
 import { parsePositiveAmount } from '../utils/conversion'
 
@@ -94,17 +95,17 @@ function handleFocusIn(event: FocusEvent): void {
 watch(() => props.open, (open) => {
   if (open) {
     resetForm()
-    document.body.style.overflow = 'hidden'
+    lockBodyScroll()
     window.addEventListener('keydown', handleKeydown)
   }
   else {
-    document.body.style.overflow = ''
+    unlockBodyScroll()
     window.removeEventListener('keydown', handleKeydown)
   }
 }, { immediate: true })
 
 onUnmounted(() => {
-  document.body.style.overflow = ''
+  unlockBodyScroll()
   window.removeEventListener('keydown', handleKeydown)
 })
 

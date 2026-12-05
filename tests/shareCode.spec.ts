@@ -65,7 +65,7 @@ const recipes: Recipe[] = [
 describe('配方码', () => {
   it('导出码带前缀，可完整还原分组结构', () => {
     const code = encodeShareCode(recipes, categories)
-    expect(code.startsWith('HOB1-')).toBe(true)
+    expect(code.startsWith('HOB2-')).toBe(true)
 
     const decoded = decodeShareCode(code)
     expect(decoded.recipes).toHaveLength(2)

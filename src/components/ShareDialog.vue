@@ -80,8 +80,7 @@ function selectAll(event: FocusEvent): void {
   target?.select()
 }
 
-async function copyCode(): Promise<void> {
-  if (!shareCode.value)
+async function copyCode(): Promise<void> {  if (!shareCode.value)
     return
 
   try {
@@ -119,6 +118,52 @@ async function copyCode(): Promise<void> {
     copied.value = false
     copyFailed.value = false
   }, 4000)
+}
+
+function saveFile(): void {
+  if (!shareCode.value)
+    return
+
+  const fileName = props.recipe
+    ? `${props.recipe.name}-配方码.txt`
+    : '欢欧巴寿司-全部配方.txt'
+
+  const blob = new Blob([shareCode.value], { type: 'text/plain;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = fileName
+  document.body.appendChild(anchor)
+  anchor.click()
+  document.body.removeChild(anchor)
+  window.setTimeout(() => URL.revokeObjectURL(url), 3000)
+}
+
+async function loadFile(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+
+  if (!file)
+    return
+
+  importError.value = ''
+  importSuccess.value = ''
+
+  try {
+    const text = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result ?? ''))
+      reader.onerror = () => reject(new Error('read failed'))
+      reader.readAsText(file)
+    })
+
+    importText.value = text.trim()
+    submitImport()
+  }
+  catch {
+    importError.value = '文件读取失败，请重试'
+  }
 }
 
 function submitImport(): void {
@@ -212,18 +257,30 @@ function switchMode(next: 'export' | 'import'): void {
               <p v-if="copyFailed" class="share-warn" role="alert">
                 自动复制失败，请长按配方码手动复制。
               </p>
-              <p class="share-hint">微信与浏览器数据不互通，把这条码发到另一台设备导入即可。</p>
+              <button class="share-file-button" type="button" @click="saveFile">
+                保存为文件
+              </button>
+              <p class="share-hint">微信与浏览器数据不互通。配方少可直接发码，配方多建议保存为文件发送。</p>
             </template>
 
             <template v-else>
               <textarea
                 v-model="importText"
                 class="share-code share-code-input"
-                placeholder="粘贴配方码，如 HOB1-..."
+                placeholder="粘贴配方码，或从文件导入"
                 aria-label="粘贴配方码"
               />
               <p v-if="importError" class="form-error" role="alert">{{ importError }}</p>
               <p v-if="importSuccess" class="share-success" role="status">{{ importSuccess }}</p>
+              <label class="share-file-button">
+                从文件导入
+                <input
+                  class="share-file-input"
+                  type="file"
+                  accept=".txt,.hob,text/plain"
+                  @change="loadFile"
+                >
+              </label>
               <p class="share-hint">同名配方会被更新，其余作为新配方加入。</p>
             </template>
           </div>

@@ -1423,6 +1423,30 @@ svg {
   line-height: 1.6;
 }
 
+.share-file-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  color: var(--brown-soft);
+  background: rgba(255, 253, 246, 0.7);
+  border: 1px dashed #d9c5a4;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.share-file-button:active {
+  background: #f7eedf;
+}
+
+.share-file-input {
+  display: none;
+}
+
 .share-warn {
   margin: 9px 0 0;
   padding: 9px 11px;

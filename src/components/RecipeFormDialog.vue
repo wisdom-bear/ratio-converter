@@ -81,6 +81,16 @@ function handleKeydown(event: KeyboardEvent): void {
     emit('close')
 }
 
+function handleFocusIn(event: FocusEvent): void {
+  const target = event.target
+  if (!(target instanceof HTMLElement) || !target.matches('input, textarea'))
+    return
+
+  window.setTimeout(() => {
+    target.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, 300)
+}
+
 watch(() => props.open, (open) => {
   if (open) {
     resetForm()
@@ -251,7 +261,7 @@ function submit(): void {
           </header>
 
           <form class="recipe-form" @submit.prevent="submit">
-            <div class="dialog-scroll">
+            <div class="dialog-scroll" @focusin="handleFocusIn">
               <label class="form-field recipe-name-field">
                 <span>配方名称</span>
                 <input v-model="recipeName" type="text" maxlength="30" placeholder="例如：腌肉" autocomplete="off">

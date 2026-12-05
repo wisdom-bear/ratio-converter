@@ -41,6 +41,16 @@ function handleKeydown(event: KeyboardEvent): void {
     emit('close')
 }
 
+function handleFocusIn(event: FocusEvent): void {
+  const target = event.target
+  if (!(target instanceof HTMLElement) || !target.matches('input, textarea'))
+    return
+
+  window.setTimeout(() => {
+    target.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, 300)
+}
+
 watch(() => props.open, (open) => {
   if (open) {
     mode.value = 'export'
@@ -187,7 +197,7 @@ function switchMode(next: 'export' | 'import'): void {
             </button>
           </div>
 
-          <div class="dialog-scroll share-scroll">
+          <div class="dialog-scroll share-scroll" @focusin="handleFocusIn">
             <template v-if="mode === 'export'">
               <p class="share-scope">{{ scopeLabel }}<span>{{ shareCode.length }} 字符</span></p>
               <textarea

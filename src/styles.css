@@ -23,6 +23,8 @@
 html {
   min-width: 320px;
   background: var(--canvas);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -260,13 +262,13 @@ svg {
 .category-create-row input {
   flex: 1;
   min-width: 0;
-  height: 42px;
+  height: 46px;
   padding: 0 12px;
   color: var(--brown);
   background: #fff;
   border: 1px solid var(--accent);
   border-radius: 11px;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .category-create-row input:focus {
@@ -671,7 +673,7 @@ svg {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   padding: 9px 11px;
   background: #fdf8ec;
   border: 1px solid #f2e7d4;
@@ -685,7 +687,7 @@ svg {
 }
 
 .ingredient-info {
-  flex: 1 1 120px;
+  flex: 1 1 96px;
   min-width: 0;
 }
 
@@ -715,11 +717,11 @@ svg {
 
 .amount-field {
   display: flex;
-  flex: 0 1 138px;
+  flex: 0 1 124px;
   align-items: center;
-  width: 138px;
+  width: 124px;
   height: 46px;
-  padding: 0 11px;
+  padding: 0 10px;
   background: #fff;
   border: 1px solid #eadfcb;
   border-radius: 11px;
@@ -867,11 +869,14 @@ svg {
 .dialog-backdrop {
   position: fixed;
   z-index: 100;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--vv-height, 100dvh);
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding-top: 36px;
+  padding: 0;
   background: rgba(56, 34, 20, 0.48);
   backdrop-filter: blur(3px);
 }
@@ -881,8 +886,8 @@ svg {
   flex-direction: column;
   width: 100%;
   max-width: 480px;
-  max-height: 92vh;
-  max-height: 92dvh;
+  max-height: calc(var(--vv-height, 100dvh) - 24px);
+  min-height: 0;
   overflow: hidden;
   background: #fbf6ea;
   border-radius: 26px 26px 0 0;
@@ -947,6 +952,7 @@ svg {
   padding: 16px 20px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-padding-bottom: 96px;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -958,13 +964,13 @@ svg {
 .form-field input {
   width: 100%;
   min-width: 0;
-  height: 46px;
+  height: 48px;
   padding: 0 11px;
   color: var(--brown);
   background: #fff;
   border: 1px solid #e9dcc6;
   border-radius: 11px;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .form-field input::placeholder {
@@ -984,8 +990,8 @@ svg {
 }
 
 .recipe-name-field input {
-  height: 50px;
-  font-size: 15px;
+  height: 52px;
+  font-size: 16px;
   font-weight: 650;
 }
 
@@ -1075,13 +1081,13 @@ svg {
 }
 
 .category-create input {
-  width: 82px;
-  height: 28px;
+  width: 112px;
+  height: 34px;
   padding: 0;
   color: var(--brown);
   background: transparent;
   border: 0;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .category-create input:focus-visible {
@@ -1123,13 +1129,13 @@ svg {
 .section-name-input {
   flex: 1;
   min-width: 0;
-  height: 36px;
+  height: 42px;
   padding: 0 10px;
   color: var(--brown);
   background: #fbf6ea;
   border: 1px solid transparent;
   border-radius: 9px;
-  font-size: 12.5px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -1166,8 +1172,9 @@ svg {
 }
 
 .edit-ingredient-grid .form-field input {
-  height: 42px;
-  font-size: 13px;
+  height: 46px;
+  padding: 0 9px;
+  font-size: 16px;
 }
 
 .ingredient-remove {
@@ -1225,13 +1232,13 @@ svg {
 
 .note-field textarea {
   width: 100%;
-  min-height: 66px;
+  min-height: 78px;
   padding: 10px 11px;
   color: var(--brown);
   background: #fff;
   border: 1px solid #e9dcc6;
   border-radius: 11px;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.6;
   resize: none;
 }
@@ -1354,21 +1361,21 @@ svg {
 .share-code {
   display: block;
   width: 100%;
-  height: 120px;
+  height: 150px;
   padding: 11px;
   color: #6b5541;
   background: #fff;
   border: 1px solid #e9dcc6;
   border-radius: 12px;
   font-family: "SFMono-Regular", Consolas, monospace;
-  font-size: 10.5px;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
   resize: none;
 }
 
 .share-code-input {
-  height: 136px;
+  height: 150px;
   color: var(--brown);
 }
 
@@ -1455,12 +1462,10 @@ svg {
 @media (min-width: 600px) {
   .dialog-backdrop {
     align-items: center;
-    padding: 24px;
   }
 
   .recipe-dialog {
-    max-height: min(860px, 92vh);
-    max-height: min(860px, 92dvh);
+    max-height: min(860px, calc(var(--vv-height, 100dvh) - 48px));
     border-radius: 26px;
   }
 }
